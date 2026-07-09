@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{--color-accent:#ff5c02;}
+  html,body{background:#000;}
+  ::selection{background:var(--color-accent);color:#000;}
+  a{color:inherit;text-decoration:none;}
+  input,button{font-family:inherit;color:inherit;}
+  @keyframes scrollhint{0%,100%{transform:translateY(0);opacity:.35;}50%{transform:translateY(9px);opacity:1;}}
+  .hero-trail-img{position:absolute;left:0;top:0;width:clamp(96px,12vw,170px);height:clamp(120px,15vw,220px);object-fit:cover;border-radius:4px;opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(var(--r,0deg));transition:opacity .45s ease,transform .55s cubic-bezier(.16,1,.3,1);pointer-events:none;filter:saturate(1.08) contrast(1.05);}
+  .hero-trail-img[data-status="active"]{opacity:.9;transform:translate(-50%,-50%) scale(1) rotate(var(--r,0deg));}
+  @media (max-width:820px){ .desk-only{display:none!important;} }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Observer.min.js"></script>
+</helmet>
+<div id="site-root" style="background:#000;color:#fff;font-family:'Inter',sans-serif;cursor:none;position:relative;overflow-x:clip;">
+
+  <!-- ===== CUSTOM CURSOR ===== -->
+  <div class="cursor" style="position:fixed;top:0;left:0;width:14px;height:14px;border-radius:50%;background:var(--color-accent);z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;mix-blend-mode:difference;transition:width .3s,height .3s;">
+    <span class="cursor-label" style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:#000;letter-spacing:.05em;"></span>
+  </div>
+
+  <!-- ===== HOVER PREVIEW ===== -->
+  <div class="hover-preview" style="position:fixed;top:0;left:0;width:300px;height:200px;z-index:60;pointer-events:none;opacity:0;border-radius:2px;overflow:hidden;background:#111;display:flex;align-items:flex-end;padding:16px;">
+    <span class="hp-title" style="font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;"></span>
+  </div>
+
+  <!-- ===== PRELOADER ===== -->
+  <div class="site-loading" style="position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,4vw,48px);">
+    <div class="pl-inner" style="display:flex;justify-content:space-between;align-items:flex-start;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.08em;color:#888;">
+      <span>6CAT.AGENCY</span>
+      <span class="pl-time">VIENNA — LOADING</span>
+    </div>
+    <div class="pl-inner" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:clamp(40px,11vw,150px);line-height:.9;text-transform:uppercase;letter-spacing:-.03em;">6CAT.AGENCY</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <svg width="200" height="4" style="max-width:40vw;">
+          <rect class="pl-inactive" x="0" y="0" width="200" height="4" fill="#2a2a2a"></rect>
+          <rect class="pl-active" x="0" y="0" width="0" height="4" fill="var(--color-accent)"></rect>
+        </svg>
+        <span class="pl-pct" style="font-family:'Inter',sans-serif;font-size:12px;color:var(--color-accent);">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header style="position:fixed;top:0;left:0;width:100%;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.4vw,26px) clamp(20px,4vw,48px);mix-blend-mode:difference;">
+    <a href="#top" data-cursor="home" style="font-family:'Inter',sans-serif;font-weight:900;font-size:20px;letter-spacing:-.02em;text-transform:uppercase;">6CAT.AGENCY</a>
+    <nav class="main-nav desk-only" style="display:flex;gap:26px;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;">
+      <a href="#work" data-preview="Selected Work" data-cursor="view">Work</a>
+      <a href="#services" data-preview="What We Do" data-cursor="view">Services</a>
+      <a href="#studio" data-cursor="view">Studio</a>
+      <a href="#contact" data-cursor="view">Contact</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:20px;">
+      <button class="menu-btn" data-cursor="menu" style="font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.08em;background:none;border:1px solid currentColor;border-radius:20px;padding:8px 16px;cursor:none;">MENU</button>
+    </div>
+  </header>
+
+  <!-- ===== OVERLAY MENU ===== -->
+  <div class="overlay-menu" style="position:fixed;inset:0;z-index:65;background:#0a0a0a;display:none;opacity:0;grid-template-columns:1fr 1fr;gap:40px;padding:clamp(80px,10vw,140px) clamp(20px,5vw,80px) clamp(30px,5vw,60px);">
+    <div class="om-col" style="display:flex;flex-direction:column;justify-content:center;gap:6px;">
+      <a href="#work" class="om-link" data-cursor="view" style="font-family:'Inter';font-weight:900;font-size:clamp(38px,7vw,96px);line-height:1;text-transform:uppercase;letter-spacing:-.03em;">Work</a>
+      <a href="#services" class="om-link" data-cursor="view" style="font-family:'Inter';font-weight:900;font-size:clamp(38px,7vw,96px);line-height:1;text-transform:uppercase;letter-spacing:-.03em;">Services</a>
+      <a href="#studio" class="om-link" data-cursor="view" style="font-family:'Inter';font-weight:900;font-size:clamp(38px,7vw,96px);line-height:1;text-transform:uppercase;letter-spacing:-.03em;">Studio</a>
+      <a href="#contact" class="om-link" data-cursor="view" style="font-family:'Inter';font-weight:900;font-size:clamp(38px,7vw,96px);line-height:1;text-transform:uppercase;letter-spacing:-.03em;">Contact</a>
+    </div>
+    <div class="om-col" style="display:flex;flex-direction:column;justify-content:flex-end;gap:24px;font-family:'Inter',sans-serif;font-size:13px;color:#999;">
+      <div class="color-switch" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="current-color" style="font-family:'Inter',sans-serif;font-size:12px;color:var(--color-accent);min-width:74px;">0xFF5C02</span>
+        <div class="swatches" style="display:flex;gap:8px;align-items:center;">
+          <button class="swatch" data-color="#ff5c02" style="width:16px;height:16px;border:none;border-radius:50%;padding:0;cursor:none;background:#ff5c02;outline:2px solid #fff;outline-offset:2px;"></button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <span style="color:#555;">REGION</span>
+        <div style="display:flex;gap:16px;"><a href="#0" class="om-link" style="color:var(--color-accent);">AT / DE</a><a href="#0" class="om-link">EU</a><a href="#0" class="om-link">GLOBAL</a></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <span style="color:#555;">SAY HELLO</span>
+        <a href="#0" class="om-link">hello@6cat.agency</a>
+        <a href="#0" class="om-link">+43 1 000 00 00</a>
+      </div>
+      <div style="display:flex;gap:18px;">
+        <a href="#0" class="om-link">IG</a><a href="#0" class="om-link">LI</a><a href="#0" class="om-link">BE</a><a href="#0" class="om-link">GH</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STACKING PANELS ===== -->
+  <div class="stack" style="position:relative;z-index:1;">
+  <!-- ===== HERO ===== -->
+  <section id="top" class="hero stack-panel" data-screen-label="Hero" style="position:sticky;top:0;z-index:1;height:100vh;will-change:transform;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,5vw,60px) clamp(20px,4vw,48px) clamp(30px,4vw,56px);overflow:hidden;">
+    <div class="hero-canvas" style="position:absolute;inset:0;z-index:0;background:#f5f0e7;overflow:hidden;">
+      <svg class="hero-city-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:.92;">
+        <g class="city-lines" fill="none" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path class="city-line" data-order="1" d="M0 650 H70 V560 H115 V650 H155 V500 H210 V650 H252 V455 H315 V650 H362 V380 H440 V650 H498 V330 H590 V650 H632 V430 H685 V650 H728 V392 H785 V650 H835 V470 H875 V650 H930 V405 H1015 V650 H1062 V515 H1122 V650 H1165 V465 H1235 V650 H1285 V430 H1372 V650 H1425 V545 H1470 V650 H1600"/>
+          <path class="city-line" data-order="2" d="M85 560 V450 L168 418 L250 452 V650"/>
+          <path class="city-line" data-order="3" d="M180 650 V350 H252 V650"/>
+          <path class="city-line" data-order="4" d="M252 455 L315 408 L362 455"/>
+          <path class="city-line" data-order="5" d="M390 650 V300 H498 V650"/>
+          <path class="city-line" data-order="6" d="M440 300 V248 M410 344 H478 M410 388 H478 M410 432 H478 M410 476 H478 M410 520 H478 M410 564 H478"/>
+          <path class="city-line" data-order="7" d="M540 650 V245 L615 188 L690 245 V650"/>
+          <path class="city-line" data-order="8" d="M615 188 V95 M570 282 L650 252 M570 330 L650 300 M570 378 L650 348 M570 426 L650 396 M570 474 L650 444 M570 522 L650 492"/>
+          <path class="city-line" data-order="9" d="M735 650 V380 L785 342 L835 380 V650"/>
+          <path class="city-line" data-order="10" d="M790 342 V260 M764 420 H808 M764 465 H808 M764 510 H808 M764 555 H808"/>
+          <path class="city-line" data-order="11" d="M910 650 V330 L970 285 L1040 330 V650"/>
+          <path class="city-line" data-order="12" d="M970 285 L1018 214 M944 385 H1008 M944 430 H1008 M944 475 H1008 M944 520 H1008"/>
+          <path class="city-line" data-order="13" d="M1090 650 V410 L1165 360 L1240 410 V650"/>
+          <path class="city-line" data-order="14" d="M1165 360 V288 M1130 455 H1198 M1130 500 H1198 M1130 545 H1198"/>
+          <path class="city-line" data-order="15" d="M1295 650 V395 L1372 348 L1450 395 V650"/>
+          <path class="city-line" data-order="16" d="M1372 348 V285 M1330 455 L1408 420 M1330 505 L1408 470 M1330 555 L1408 520"/>
+          <path class="city-line city-cloud" data-order="17" d="M135 322 C158 288 205 288 226 322 C249 310 286 320 298 350 H98 C108 330 121 322 135 322 Z"/>
+          <path class="city-line city-cloud" data-order="18" d="M910 215 C940 175 995 178 1018 215 C1042 203 1092 214 1104 248 H875 C885 228 897 218 910 215 Z"/>
+          <path class="city-line city-cloud" data-order="19" d="M1260 265 C1288 228 1340 230 1362 265 C1388 252 1430 266 1442 300 H1228 C1238 280 1248 268 1260 265 Z"/>
+          <path class="city-line city-bird" data-order="20" d="M1080 180 Q1095 170 1110 180 M1138 168 Q1153 158 1168 168 M1198 188 Q1213 178 1228 188"/>
+          <path class="city-line city-dot" data-order="21" d="M245 250 h1 M325 185 h1 M705 150 h1 M1010 145 h1 M1310 210 h1 M1510 315 h1"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hero-mouse-trail" aria-hidden="true" style="position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;">
+      <img class="hero-trail-img" data-status="inactive" src="uploads/Screenshot 2569-07-08 at 12.37.40.png" alt="" style="--r:-7deg;">
+      <img class="hero-trail-img" data-status="inactive" src="uploads/Screenshot 2569-07-08 at 12.33.06.png" alt="" style="--r:5deg;">
+      <img class="hero-trail-img" data-status="inactive" src="uploads/pasted-1783500019847-0.png" alt="" style="--r:-3deg;">
+      <img class="hero-trail-img" data-status="inactive" src="uploads/file_00000000117071fb88032f51740ad4fd.png" alt="" style="--r:8deg;">
+      <img class="hero-trail-img" data-status="inactive" src="uploads/Screenshot 2569-07-08 at 12.37.40.png" alt="" style="--r:2deg;">
+      <img class="hero-trail-img" data-status="inactive" src="uploads/Screenshot 2569-07-08 at 12.33.06.png" alt="" style="--r:-10deg;">
+    </div>
+    <img src="uploads/file_00000000117071fb88032f51740ad4fd.png" alt="" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:clamp(480px,100%,1200px);width:auto;max-width:90vw;object-fit:contain;object-position:bottom;z-index:2;pointer-events:none;">
+    <div style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:linear-gradient(180deg,rgba(245,240,231,.08),transparent 34%,rgba(245,240,231,0) 100%);pointer-events:none;"></div>
+    <div class="hero-scroll-dim" aria-hidden="true" style="position:absolute;inset:0;z-index:5;background:#000;opacity:0;pointer-events:none;"></div>
+    <div style="position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;">
+      <h1 class="H1-XL hero-headline" style="display:flex;flex-direction:column;margin:0;">
+        <sc-for list="{{ lines }}" as="line" hint-placeholder-count="3">
+          <span class="word" style="display:block;overflow:hidden;padding:0 .02em;">
+            <span class="word-inner" style="display:block;font-family:'Inter',sans-serif;font-weight:800;font-size:clamp(30px,6vw,92px);line-height:.92;text-transform:uppercase;letter-spacing:-.035em;color:#0a0a0a;">{{ line }}</span>
+          </span>
+        </sc-for>
+      </h1>
+      <p class="hero-sub" style="max-width:340px;font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;color:#0a0a0a;">
+        An independent digital studio in Vienna building brands, sites and products that refuse to sit still.
+      </p>
+    </div>
+    <div class="scroll-hint" style="position:absolute;bottom:clamp(20px,3vw,36px);left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.15em;color:#0a0a0a;">
+      <span>SCROLL</span>
+      <span style="display:inline-block;animation:scrollhint 1.4s ease-in-out infinite;">&#8595;</span>
+    </div>
+  </section>
+
+  <!-- ===== WHY US (stacking panel) ===== -->
+  <section id="why" class="stack-panel" data-screen-label="Why Us" style="position:sticky;top:0;z-index:2;height:100vh;overflow:hidden;background:#0b0b0b;border-top:1px solid #1e1e1e;display:flex;flex-direction:column;justify-content:center;padding:clamp(70px,9vw,130px) clamp(20px,4vw,48px);will-change:transform;">
+    <div class="stack-inner" style="max-width:1440px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:clamp(28px,4vw,60px);">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;color:#777;">
+        <span>(00) — WHY US</span><span class="desk-only">NO FLUFF, JUST OUTPUT</span>
+      </div>
+      <h2 class="why-title" style="font-family:'Inter';font-weight:900;font-size:clamp(46px,9.5vw,158px);line-height:.88;text-transform:uppercase;letter-spacing:-.04em;">Why <span style="color:var(--color-accent);">us?</span></h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(14px,1.6vw,26px);">
+        <div class="why-card" data-cursor="view" style="position:relative;border-top:1px solid #262626;padding:24px 4px 30px;display:flex;flex-direction:column;gap:14px;">
+          <span class="why-num" style="font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);">01</span>
+          <h3 style="font-family:'Inter';font-weight:800;font-size:clamp(22px,2.4vw,32px);text-transform:uppercase;letter-spacing:-.02em;line-height:1;">Senior<br>only</h3>
+          <p style="font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:#9a9a9a;">The people in the kickoff are the people who ship. No hand-offs, no telephone game.</p>
+          <span class="why-bar" style="position:absolute;left:0;top:0;height:2px;width:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:left;"></span>
+        </div>
+        <div class="why-card" data-cursor="view" style="position:relative;border-top:1px solid #262626;padding:24px 4px 30px;display:flex;flex-direction:column;gap:14px;">
+          <span class="why-num" style="font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);">02</span>
+          <h3 style="font-family:'Inter';font-weight:800;font-size:clamp(22px,2.4vw,32px);text-transform:uppercase;letter-spacing:-.02em;line-height:1;">Design<br>&amp; build</h3>
+          <p style="font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:#9a9a9a;">One studio from strategy to production code — nothing gets lost in translation.</p>
+          <span class="why-bar" style="position:absolute;left:0;top:0;height:2px;width:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:left;"></span>
+        </div>
+        <div class="why-card" data-cursor="view" style="position:relative;border-top:1px solid #262626;padding:24px 4px 30px;display:flex;flex-direction:column;gap:14px;">
+          <span class="why-num" style="font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);">03</span>
+          <h3 style="font-family:'Inter';font-weight:800;font-size:clamp(22px,2.4vw,32px);text-transform:uppercase;letter-spacing:-.02em;line-height:1;">Motion<br>first</h3>
+          <p style="font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:#9a9a9a;">Interaction and animation are baked in from the first frame, not bolted on at the end.</p>
+          <span class="why-bar" style="position:absolute;left:0;top:0;height:2px;width:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:left;"></span>
+        </div>
+        <div class="why-card" data-cursor="view" style="position:relative;border-top:1px solid #262626;padding:24px 4px 30px;display:flex;flex-direction:column;gap:14px;">
+          <span class="why-num" style="font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);">04</span>
+          <h3 style="font-family:'Inter';font-weight:800;font-size:clamp(22px,2.4vw,32px);text-transform:uppercase;letter-spacing:-.02em;line-height:1;">Ship<br>fast</h3>
+          <p style="font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:#9a9a9a;">Small senior teams move quicker. Most engagements go live in weeks, not quarters.</p>
+          <span class="why-bar" style="position:absolute;left:0;top:0;height:2px;width:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:left;"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CAPABILITIES (stacking panel, running text) ===== -->
+  <section id="caps" data-screen-label="Capabilities" style="position:relative;z-index:3;min-height:100vh;overflow:hidden;background:#f2f1ec;color:#0a0a0a;display:flex;flex-direction:column;justify-content:center;padding:clamp(60px,8vw,120px) clamp(20px,4vw,48px);">
+    <div class="stack-inner" style="max-width:1500px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:clamp(24px,4vw,50px);">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;color:#666;">
+        <span>(00b) — WHAT WE DO</span><span class="desk-only">EVERYTHING IN ONE ROOM</span>
+      </div>
+      <p class="caps-flow" style="font-family:'Inter';font-weight:800;font-size:clamp(26px,4.4vw,68px);line-height:1.12;letter-spacing:-.02em;text-transform:uppercase;">
+        <span class="cap-word" data-cursor="view">Web Design &amp; Development</span>, <span class="cap-thumb"></span> <span class="cap-word" data-cursor="view">React / Next.js</span>, <span class="cap-word" data-cursor="view">No Code (Webflow &amp; Framer)</span>, <span class="cap-thumb"></span> <span class="cap-word" data-cursor="view">UI / UX</span>, <span class="cap-word" data-cursor="view">Shopify</span>, <span class="cap-thumb"></span> <span class="cap-word" data-cursor="view">Shopify Custom Liquid</span>, <span class="cap-word" data-cursor="view">BaaS (Supabase &amp; Firebase)</span>, <span class="cap-thumb"></span> <span class="cap-word" data-cursor="view">CMS</span>, <span class="cap-word" data-cursor="view">SEO</span>, <span class="cap-word" data-cursor="view">Animation (GSAP)</span>, <span class="cap-thumb"></span> <span class="cap-word" data-cursor="view">3D (Three.js)</span>, <span class="cap-word" data-cursor="view">R3F</span>, <span class="cap-word" data-cursor="view">Vibe Code</span>.
+      </p>
+    </div>
+  </section>
+
+  </div><!-- /.stack -->
+
+  <!-- ===== LEISTUNGEN (pinned) ===== -->
+  <section id="services" class="leistungen" data-screen-label="Services" style="position:relative;background:#000;">
+    <div class="leist-inner" style="position:relative;min-height:100vh;overflow:hidden;">
+      <div style="position:absolute;inset:0;z-index:0;">
+        <sc-for list="{{ services }}" as="s" hint-placeholder-count="6">
+          <div class="leist-bg" style="position:absolute;inset:0;opacity:0;"></div>
+        </sc-for>
+      </div>
+      <div style="position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:clamp(90px,12vw,140px) clamp(20px,4vw,48px) clamp(40px,6vw,80px);">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(20px,3vw,40px);font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;color:#777;">
+          <span>(01) — WHAT WE DO</span>
+          <a href="#work" class="skip-leist" data-cursor="skip" style="color:var(--color-accent);">SKIP &#8595;</a>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+          <sc-for list="{{ services }}" as="s" hint-placeholder-count="6">
+            <div class="leist-item" data-preview="{{ s.title }}" data-cursor="view" style="position:relative;display:flex;align-items:baseline;gap:clamp(14px,2vw,34px);padding:clamp(10px,1.4vw,20px) 0;border-top:1px solid #222;opacity:.32;">
+              <span style="font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);width:38px;flex-shrink:0;">{{ s.n }}</span>
+              <span style="font-family:'Inter',sans-serif;font-weight:800;font-size:clamp(30px,6.5vw,92px);line-height:1;text-transform:uppercase;letter-spacing:-.03em;">{{ s.title }}</span>
+              <span class="leist-tag desk-only" style="margin-left:auto;font-family:'Inter',sans-serif;font-size:12px;color:#999;text-align:right;max-width:220px;">{{ s.tag }}</span>
+              <span class="leist-bar" style="position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:left;"></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:14px;margin-top:clamp(24px,4vw,56px);">
+          <span class="counter counter-num" style="font-family:'Inter';font-weight:900;font-size:clamp(48px,9vw,120px);line-height:.85;color:var(--color-accent);letter-spacing:-.04em;">0+</span>
+          <span style="font-family:'Inter',sans-serif;font-size:13px;color:#888;padding-bottom:8px;">PROJECTS SHIPPED<br>SINCE 2014</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SERVICE CARDS GRID ===== -->
+  <section id="work" style="background:#050505;padding:clamp(60px,9vw,130px) clamp(20px,4vw,48px);">
+    <div style="font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;color:#777;margin-bottom:clamp(24px,3vw,44px);">(02) — CAPABILITIES</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(14px,1.5vw,22px);">
+      <sc-for list="{{ services }}" as="s" hint-placeholder-count="6">
+        <div class="service-card" data-cursor="view" style="position:relative;border:1px solid #1c1c1c;border-radius:4px;overflow:hidden;background:#080808;display:flex;flex-direction:column;">
+          <div style="overflow:hidden;">
+            <div class="card-media" style="width:100%;padding-top:62%;background:#111;transform-origin:center;"></div>
+          </div>
+          <div style="padding:22px;display:flex;flex-direction:column;gap:12px;flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <h3 style="font-family:'Inter';font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:-.02em;">{{ s.title }}</h3>
+              <span style="font-family:'Inter',sans-serif;font-size:12px;color:var(--color-accent);">{{ s.n }}</span>
+            </div>
+            <p style="font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:#9a9a9a;flex:1;">{{ s.desc }}</p>
+            <span style="position:relative;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:4px;align-self:flex-start;">
+              Learn more
+              <span class="card-underline" style="position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--color-accent);transform:scaleX(0);transform-origin:left;"></span>
+            </span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ===== CASES (grid/list Flip) ===== -->
+  <section style="background:#000;padding:clamp(60px,9vw,130px) clamp(20px,4vw,48px);">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(24px,3vw,44px);">
+      <div style="font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;color:#777;">(03) — SELECTED CASES</div>
+      <button class="view-toggle" data-cursor="switch" style="font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.08em;background:none;border:1px solid #444;border-radius:20px;padding:8px 16px;cursor:none;">LIST</button>
+    </div>
+    <div class="cases-wrap" style="display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,20px);">
+      <sc-for list="{{ cases }}" as="c" hint-placeholder-count="6">
+        <a href="#0" class="case-item" data-preview="{{ c.title }}" data-cursor="view" style="position:relative;display:block;overflow:hidden;border-radius:3px;">
+          <div class="case-media" style="width:100%;padding-top:120%;background:#111;transform-origin:center;"></div>
+          <div class="case-ov" style="position:absolute;inset:0;background:var(--color-accent);color:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;transform:translateY(100%);">
+            <span style="font-family:'Inter',sans-serif;font-size:12px;">{{ c.cat }}</span>
+            <span style="font-family:'Inter';font-weight:900;font-size:26px;text-transform:uppercase;line-height:1;letter-spacing:-.02em;">{{ c.title }}</span>
+          </div>
+          <div style="position:absolute;top:12px;left:12px;font-family:'Inter',sans-serif;font-size:12px;color:#fff;mix-blend-mode:difference;">{{ c.code }}</div>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section id="contact" data-screen-label="Contact" style="position:relative;background:var(--color-accent);color:#000;padding:clamp(70px,11vw,170px) clamp(20px,4vw,48px);overflow:hidden;">
+    <div style="font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;margin-bottom:clamp(20px,3vw,40px);">(04) — LET&rsquo;S WORK TOGETHER</div>
+    <h2 style="font-family:'Inter';font-weight:900;font-size:clamp(44px,11vw,180px);line-height:.88;text-transform:uppercase;letter-spacing:-.04em;max-width:12ch;">Got a project?</h2>
+    <form class="cta-form" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:clamp(30px,5vw,64px);">
+      <input type="email" required placeholder="your@email.com" style="background:transparent;border:none;border-bottom:2px solid #000;padding:12px 4px;font-family:'Inter',sans-serif;font-size:18px;min-width:280px;flex:1;outline:none;cursor:none;">
+      <button type="submit" class="magnetic" data-cursor="send" style="background:#000;color:var(--color-accent);border:none;border-radius:40px;padding:20px 40px;font-family:'Inter',sans-serif;font-size:15px;letter-spacing:.05em;text-transform:uppercase;cursor:none;">Send it &#8594;</button>
+    </form>
+    <div class="cta-thanks" style="display:none;margin-top:clamp(30px,5vw,64px);font-family:'Inter';font-weight:800;font-size:clamp(24px,4vw,44px);text-transform:uppercase;letter-spacing:-.02em;">Thanks &mdash; we&rsquo;ll be in touch within 48h.</div>
+    <button class="tldr-btn" data-cursor="open" style="position:absolute;top:clamp(24px,4vw,48px);right:clamp(20px,4vw,48px);background:#000;color:var(--color-accent);border:none;border-radius:20px;padding:8px 16px;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.06em;cursor:none;">TL;DR &#9432;</button>
+  </section>
+
+  <!-- ===== FOOTER MARQUEE ===== -->
+  <footer id="studio" style="background:#000;padding:clamp(40px,6vw,80px) 0 clamp(24px,3vw,40px);overflow:hidden;">
+    <div style="overflow:hidden;white-space:nowrap;">
+      <div class="marquee-track" style="display:inline-flex;">
+        <span style="font-family:'Inter';font-weight:900;font-size:clamp(48px,12vw,180px);text-transform:uppercase;letter-spacing:-.03em;padding-right:.3em;">Let&rsquo;s build something&nbsp;&#9679;&nbsp;6CAT.AGENCY&nbsp;&#9679;&nbsp;Vienna&nbsp;&#9679;&nbsp;</span>
+        <span style="font-family:'Inter';font-weight:900;font-size:clamp(48px,12vw,180px);text-transform:uppercase;letter-spacing:-.03em;padding-right:.3em;">Let&rsquo;s build something&nbsp;&#9679;&nbsp;6CAT.AGENCY&nbsp;&#9679;&nbsp;Vienna&nbsp;&#9679;&nbsp;</span>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:clamp(30px,5vw,60px) clamp(20px,4vw,48px) 0;font-family:'Inter',sans-serif;font-size:12px;color:#777;">
+      <span>&copy; 2026 6CAT.AGENCY</span>
+      <span>MARIAHILFER STRASSE, VIENNA</span>
+      <span class="current-color-foot" style="color:var(--color-accent);">0xFF5C02</span>
+    </div>
+  </footer>
+
+  <!-- ===== MODAL (TL;DR) ===== -->
+  <div class="modal" style="position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:24px;">
+    <div class="modal-ov" style="position:absolute;inset:0;background:rgba(0,0,0,.75);opacity:0;cursor:none;"></div>
+    <div class="modal-panel" style="position:relative;background:#0e0e0e;border:1px solid #222;border-radius:6px;max-width:520px;width:100%;padding:clamp(28px,4vw,44px);">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px;">
+        <h3 style="font-family:'Inter';font-weight:900;font-size:28px;text-transform:uppercase;letter-spacing:-.02em;">TL;DR</h3>
+        <button class="modal-close" data-cursor="close" style="background:none;border:none;font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);cursor:none;">CLOSE &times;</button>
+      </div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;color:#c8c8c8;">
+        <li>&#9679;&nbsp; Independent studio, 12 people, based in Vienna since 2014.</li>
+        <li>&#9679;&nbsp; We do strategy, brand, product design, and build the real thing.</li>
+        <li>&#9679;&nbsp; Clients across culture, fintech, mobility and public sector.</li>
+        <li>&#9679;&nbsp; Motion-first &mdash; if it doesn&rsquo;t move, we&rsquo;re not done.</li>
+        <li>&#9679;&nbsp; Small senior teams, no account-manager telephone game.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== NEWSLETTER POPUP ===== -->
+  <div class="popup" style="position:fixed;inset:0;z-index:81;display:none;align-items:flex-end;justify-content:flex-end;padding:24px;">
+    <div class="modal-ov" style="position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;cursor:none;"></div>
+    <div class="modal-panel" style="position:relative;background:#0e0e0e;border:1px solid #222;border-radius:6px;max-width:360px;width:100%;padding:28px;">
+      <button class="popup-close" data-cursor="close" style="position:absolute;top:14px;right:16px;background:none;border:none;font-family:'Inter',sans-serif;font-size:13px;color:var(--color-accent);cursor:none;">&times;</button>
+      <h3 style="font-family:'Inter';font-weight:900;font-size:26px;text-transform:uppercase;letter-spacing:-.02em;line-height:1;margin-bottom:12px;">One email<br>a month.</h3>
+      <p style="font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:#9a9a9a;margin-bottom:18px;">Studio notes, launches, and the occasional experiment. No spam.</p>
+      <div style="display:flex;gap:8px;">
+        <input type="email" placeholder="email" style="flex:1;background:transparent;border:1px solid #333;border-radius:4px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:13px;outline:none;cursor:none;">
+        <button data-cursor="send" style="background:var(--color-accent);color:#000;border:none;border-radius:4px;padding:10px 16px;font-family:'Inter',sans-serif;font-size:13px;cursor:none;">&#8594;</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultAccent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#ff5c02&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;counterTarget&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:250,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:50,&quot;max&quot;:999,&quot;section&quot;:&quot;Content&quot;},&quot;showNewsletter&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      lines: ['We design', 'digital things', 'that move.'],
+      services: [
+        { n: '01', title: 'Strategy', tag: 'POSITIONING / RESEARCH', desc: 'We find the sharp angle before a single pixel moves — audits, positioning, and roadmaps that hold up.' },
+        { n: '02', title: 'Branding', tag: 'IDENTITY / SYSTEMS', desc: 'Identity systems built to flex: type, motion, voice and the guardrails to keep them consistent.' },
+        { n: '03', title: 'Web Design', tag: 'UX / UI', desc: 'Sites that feel like objects — considered layout, rhythm and interaction from grid to detail.' },
+        { n: '04', title: 'Development', tag: 'FRONTEND / CMS', desc: 'We build the real thing. Fast, accessible, animated front-ends wired to editable back-ends.' },
+        { n: '05', title: 'Motion', tag: 'ANIMATION / 3D', desc: 'Scroll-driven scenes, WebGL and micro-interactions that give an interface a pulse.' },
+        { n: '06', title: 'Content', tag: 'ART DIRECTION / FILM', desc: 'Art direction, photography and film that fills the system with something worth looking at.' }
+      ],
+      cases: [
+        { code: 'CS 001', title: 'Helios', cat: 'BRAND / WEB' },
+        { code: 'CS 002', title: 'Vantage', cat: 'FINTECH / PRODUCT' },
+        { code: 'CS 003', title: 'Kestrel', cat: 'MOBILITY / APP' },
+        { code: 'CS 004', title: 'Museion', cat: 'CULTURE / SITE' },
+        { code: 'CS 005', title: 'Northwind', cat: 'ENERGY / BRAND' },
+        { code: 'CS 006', title: 'Aperture', cat: 'MEDIA / 3D' }
+      ]
+    };
+  }
+
+  componentDidMount() { this._boot(); }
+  componentWillUnmount() { if (this._raf) cancelAnimationFrame(this._raf); if (this.popTimer) clearTimeout(this.popTimer); }
+
+  _boot() {
+    const ok = window.gsap && window.ScrollTrigger && window.Flip && window.Observer && window.ScrollToPlugin;
+    if (!ok) { this._bt = setTimeout(() => this._boot(), 60); return; }
+    const gsap = window.gsap;
+    gsap.registerPlugin(window.ScrollTrigger, window.Flip, window.ScrollToPlugin, window.Observer);
+    this.gsap = gsap;
+    this.root = document.getElementById('site-root');
+    if (!this.root) return;
+    this.$ = (s) => this.root.querySelector(s);
+    this.$$ = (s) => Array.from(this.root.querySelectorAll(s));
+    this.RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.touch = matchMedia('(pointer: coarse)').matches;
+
+    try { this.initPlaceholders(); } catch (e) {}
+    try { this.initCursor(); } catch (e) {}
+    try { this.initColorSwitcher(); } catch (e) {}
+    try { this.initHoverPreview(); } catch (e) {}
+    try { this.initNav(); } catch (e) {}
+    if (!this.touch && !this.RM && innerWidth > 820) { try { this.initShader(); } catch (e) {} }
+    try { this.initHeroMouseTrail(); } catch (e) {}
+    try { this.initStack(); } catch (e) {}
+    try { this.initWhy(); } catch (e) {}
+    try { this.initCaps(); } catch (e) {}
+    try { this.initLeistungen(); } catch (e) {}
+    try { this.initCounter(); } catch (e) {}
+    try { this.initCards(); } catch (e) {}
+    try { this.initCases(); } catch (e) {}
+    try { this.initMagnetic(); } catch (e) {}
+    try { this.initModals(); } catch (e) {}
+    try { this.initMarquee(); } catch (e) {}
+    try { this.initPreloader(); } catch (e) { this.exitPreloader(); }
+    window.ScrollTrigger.refresh();
+  }
+
+  hexRgb(h) { h = (h || '#ff5c02').trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }; }
+  rgbHex(r, g, b) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join(''); }
+
+  initPlaceholders() {
+    const hues = [45, 190, 320, 110, 20, 265];
+    this.$$('.case-item').forEach((it, i) => {
+      const h = hues[i % hues.length];
+      it.setAttribute('data-hue', h);
+      const m = it.querySelector('.case-media');
+      if (m) m.style.background = `repeating-linear-gradient(135deg, hsl(${h} 32% 8%) 0 13px, hsl(${h} 32% 12%) 13px 26px)`;
+    });
+    this.$$('.leist-item').forEach((it, i) => it.setAttribute('data-hue', hues[i % hues.length]));
+    this.$$('.leist-bg').forEach((b, i) => { const h = hues[i % hues.length]; b.style.background = `radial-gradient(60% 80% at 72% 28%, hsl(${h} 45% 12%), #050505)`; });
+    this.$$('.card-media').forEach((m) => { m.style.background = `repeating-linear-gradient(45deg,#0d0d0d 0 11px,#151515 11px 22px)`; });
+    this.$$('.nav a[data-preview], .main-nav a').forEach((a, i) => a.setAttribute('data-hue', hues[i % hues.length]));
+  }
+
+  initPreloader() {
+    const wrap = this.$('.site-loading');
+    if (!wrap) { this.exitPreloader(); return; }
+    const bar = this.$('.pl-active'), inact = this.$('.pl-inactive'), pct = this.$('.pl-pct');
+    const now = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const t = this.$('.pl-time');
+    if (t) t.textContent = `VIENNA, ${p2(now.getDate())}.${p2(now.getMonth() + 1)}.${String(now.getFullYear()).slice(2)} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const DUR = 1300; let start = null;
+    const tick = (ts) => {
+      if (!start) start = ts;
+      const p = Math.min(Math.floor(((ts - start) / DUR) * 100), 100);
+      const w = (p / 100) * 200;
+      if (bar) bar.setAttribute('width', w);
+      if (inact) inact.setAttribute('x', w);
+      if (pct) pct.textContent = p + '%';
+      if (p < 100) requestAnimationFrame(tick); else this.exitPreloader();
+    };
+    requestAnimationFrame(tick);
+  }
+
+  exitPreloader() {
+    const g = this.gsap, wrap = this.$ ? this.$('.site-loading') : document.querySelector('.site-loading');
+    const words = this.$$ ? this.$$('.hero-headline .word-inner') : [];
+    if (!g) { if (wrap) wrap.remove(); return; }
+    const heroIntroDelay = 1.5;
+    if (!wrap) { this.playHeroCity(); g.from(words, { yPercent: 110, stagger: 0.18, ease: 'expo.out', duration: 1, delay: heroIntroDelay }); return; }
+    g.set(words, { yPercent: 110 });
+    g.set([this.$('.hero-sub'), this.$('.scroll-hint')], { opacity: 0, y: 20 });
+    const tl = g.timeline();
+    tl.to(wrap.querySelectorAll('.pl-inner'), { opacity: 0, duration: 0.3 })
+      .to(wrap, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' }, '-=0.1')
+      .add(() => { wrap.remove(); this.playHeroCity(); })
+      .to(words, { yPercent: 0, stagger: 0.18, ease: 'expo.out', duration: 1 }, `+=${heroIntroDelay}`)
+      .to([this.$('.hero-sub'), this.$('.scroll-hint')], { opacity: 1, y: 0, duration: 0.6 }, '-=0.7');
+  }
+
+  initCursor() {
+    const g = this.gsap, c = this.$('.cursor');
+    if (!c) return;
+    if (this.touch) { c.style.display = 'none'; this.root.style.cursor = 'auto'; return; }
+    const lbl = this.$('.cursor-label');
+    g.set(c, { xPercent: -50, yPercent: -50 });
+    const x = g.quickTo(c, 'x', { duration: 0.32, ease: 'power3' });
+    const y = g.quickTo(c, 'y', { duration: 0.32, ease: 'power3' });
+    window.addEventListener('mousemove', (e) => { x(e.clientX); y(e.clientY); });
+    this.$$('[data-cursor]').forEach((el) => {
+      el.addEventListener('mouseenter', () => { c.style.width = '80px'; c.style.height = '80px'; if (lbl) lbl.textContent = (el.dataset.cursor || '').toUpperCase(); });
+      el.addEventListener('mouseleave', () => { c.style.width = '14px'; c.style.height = '14px'; if (lbl) lbl.textContent = ''; });
+    });
+  }
+
+  initColorSwitcher() {
+    const g = this.gsap, btns = this.$$('.swatch');
+    const label = this.$('.current-color'), foot = this.$('.current-color-foot');
+    const setAccent = (hex) => {
+      document.documentElement.style.setProperty('--color-accent', hex);
+      const code = '0x' + hex.replace('#', '').toUpperCase();
+      if (label) label.textContent = code;
+      if (foot) foot.textContent = code;
+      if (this.heroMat) { const c = this.hexRgb(hex); this.heroMat.uniforms.uAccent.value.set(c.r / 255, c.g / 255, c.b / 255); }
+    };
+    const init = (this.props && this.props.defaultAccent) || '#ff5c02';
+    setAccent(init);
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        btns.forEach((x) => { x.style.outline = 'none'; });
+        b.style.outline = '2px solid #fff'; b.style.outlineOffset = '2px';
+        const cur = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#ff5c02';
+        const from = this.hexRgb(cur), to = this.hexRgb(b.dataset.color), o = { t: 0 };
+        g.to(o, { t: 1, duration: 0.5, ease: 'power2.out', onUpdate: () => {
+          setAccent(this.rgbHex(from.r + (to.r - from.r) * o.t, from.g + (to.g - from.g) * o.t, from.b + (to.b - from.b) * o.t));
+        } });
+      });
+    });
+  }
+
+  initHoverPreview() {
+    const g = this.gsap, panel = this.$('.hover-preview');
+    if (!panel || this.touch) { if (panel) panel.style.display = 'none'; return; }
+    const t = this.$('.hp-title');
+    g.set(panel, { xPercent: -50, yPercent: -50, scale: 0.9 });
+    const x = g.quickTo(panel, 'x', { duration: 0.45, ease: 'power3' });
+    const y = g.quickTo(panel, 'y', { duration: 0.45, ease: 'power3' });
+    window.addEventListener('mousemove', (e) => { x(e.clientX + 40); y(e.clientY + 40); });
+    this.$$('[data-preview]').forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        const h = el.dataset.hue || 45;
+        panel.style.background = `linear-gradient(135deg, hsl(${h} 55% 22%), #0b0b0b)`;
+        if (t) t.textContent = el.dataset.preview;
+        g.to(panel, { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out', overwrite: true });
+      });
+      el.addEventListener('mouseleave', () => g.to(panel, { opacity: 0, scale: 0.9, duration: 0.3, overwrite: true }));
+    });
+  }
+
+  initNav() {
+    const g = this.gsap, btn = this.$('.menu-btn'), menu = this.$('.overlay-menu');
+    if (!btn || !menu) return;
+    this.menuOpen = false;
+    const tl = g.timeline({ paused: true, onReverseComplete: () => { menu.style.display = 'none'; } });
+    tl.set(menu, { display: 'grid' })
+      .to(menu, { opacity: 1, duration: 0.3, ease: 'power2.out' })
+      .from(menu.querySelectorAll('.om-col'), { yPercent: 6, opacity: 0, duration: 0.5, ease: 'power4.out' }, 0)
+      .from(menu.querySelectorAll('.om-link'), { y: 60, opacity: 0, stagger: 0.05, ease: 'power4.out', duration: 0.7 }, '-=0.3');
+    this.menuTl = tl;
+    btn.addEventListener('click', () => { this.menuOpen = !this.menuOpen; btn.textContent = this.menuOpen ? 'CLOSE' : 'MENU'; this.menuOpen ? tl.play() : tl.reverse(); });
+    menu.querySelectorAll('.om-link').forEach((l) => l.addEventListener('click', () => { this.menuOpen = false; btn.textContent = 'MENU'; tl.reverse(); }));
+  }
+
+  initShader() {
+    const g = this.gsap, svg = this.$('.hero-city-svg');
+    if (!g || !svg) return;
+    const paths = this.$$('.city-line').sort((a, b) => Number(a.dataset.order || 0) - Number(b.dataset.order || 0));
+    paths.forEach((path) => {
+      const length = path.getTotalLength();
+      path.style.strokeDasharray = length;
+      path.style.strokeDashoffset = length;
+    });
+    this.heroCityTl = g.timeline({ paused: true, repeat: -1, repeatDelay: 1.6, defaults: { ease: 'power2.out' } })
+      .to(paths, { strokeDashoffset: 0, duration: 1.25, stagger: { each: 0.07, from: 'start' } })
+      .to('.hero-city-svg', { x: 24, duration: 10, ease: 'none' }, 0)
+      .to('.hero-city-svg', { x: 0, duration: 1.4, ease: 'power2.inOut' }, '>-0.2')
+      .to(paths, { opacity: 0.28, duration: 0.55, stagger: { each: 0.015, from: 'end' } }, '>-0.1')
+      .set(paths, { strokeDashoffset: (i, target) => target.getTotalLength(), opacity: 1 });
+  }
+
+  playHeroCity() {
+    if (!this.heroCityTl) return;
+    this.heroCityTl.restart(true);
+  }
+
+  initHeroMouseTrail() {
+    const hero = this.$('.hero'), wrap = this.$('.hero-mouse-trail');
+    if (!hero || !wrap || this.RM) return;
+    const imgs = Array.from(wrap.querySelectorAll('.hero-trail-img'));
+    if (!imgs.length) return;
+    let idx = 0;
+    let last = { x: 0, y: 0 };
+    const activate = (img, x, y) => {
+      const r = wrap.getBoundingClientRect();
+      img.style.left = (x - r.left) + 'px';
+      img.style.top = (y - r.top) + 'px';
+      img.style.zIndex = String((idx % imgs.length) + 1);
+      img.dataset.status = 'active';
+      setTimeout(() => { img.dataset.status = 'inactive'; }, 950);
+      last = { x, y };
+    };
+    const move = (point) => {
+      if (!point) return;
+      const x = point.clientX, y = point.clientY;
+      const threshold = Math.max(48, innerWidth / 22);
+      if (Math.hypot(x - last.x, y - last.y) <= threshold) return;
+      const lead = imgs[idx % imgs.length];
+      const tail = imgs[(idx - 4 + imgs.length) % imgs.length];
+      if (lead) activate(lead, x, y);
+      if (tail) tail.dataset.status = 'inactive';
+      idx++;
+    };
+    hero.addEventListener('mousemove', move);
+    hero.addEventListener('touchmove', (e) => move(e.touches && e.touches[0]), { passive: true });
+  }
+
+  initStack() {
+    const g = this.gsap, panels = this.$$('.stack-panel');
+    if (panels.length < 2 || this.RM) return;
+    panels.forEach((p, i) => {
+      const inner = p.querySelector('.stack-inner') || p.querySelector('.hero-headline');
+      if (i === 0) {
+        const dim = p.querySelector('.hero-scroll-dim');
+        if (dim) window.ScrollTrigger.create({
+          trigger: panels[1],
+          start: 'top bottom',
+          end: 'top top',
+          onUpdate: (self) => g.set(dim, { opacity: self.progress * 0.72 }),
+          onRefresh: (self) => g.set(dim, { opacity: self.progress * 0.72 })
+        });
+      }
+      if (i > 0) {
+        g.fromTo(p, { borderTopLeftRadius: 40, borderTopRightRadius: 40 },
+          { borderTopLeftRadius: 0, borderTopRightRadius: 0, ease: 'none',
+            scrollTrigger: { trigger: p, start: 'top bottom', end: 'top center', scrub: true } });
+        if (inner) g.from(inner, { yPercent: 16, opacity: 0.4, ease: 'none',
+          scrollTrigger: { trigger: p, start: 'top bottom', end: 'top top', scrub: true } });
+      }
+    });
+  }
+
+  initWhy() {
+    const g = this.gsap;
+    window.ScrollTrigger.batch('.why-card', { start: 'top 92%', onEnter: (b) => g.from(b, { opacity: 0, y: 50, stagger: 0.08, duration: 0.7, ease: 'power3.out', overwrite: true }) });
+    const title = this.$('.why-title');
+    if (title) g.from(title, { opacity: 0, y: 44, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: this.$('#why'), start: 'top 72%' } });
+    if (this.touch) return;
+    this.$$('.why-card').forEach((c) => {
+      const bar = c.querySelector('.why-bar'), num = c.querySelector('.why-num');
+      c.addEventListener('mouseenter', () => { g.set(bar, { transformOrigin: 'left' }); g.to(bar, { scaleX: 1, duration: 0.4, ease: 'power3.out' }); g.to(num, { y: -6, duration: 0.4 }); });
+      c.addEventListener('mouseleave', () => { g.set(bar, { transformOrigin: 'right' }); g.to(bar, { scaleX: 0, duration: 0.4 }); g.to(num, { y: 0, duration: 0.4 }); });
+    });
+  }
+
+  initCaps() {
+    const g = this.gsap;
+    const hues = [8, 200, 320, 32, 130, 265];
+    this.$$('.cap-thumb').forEach((t, i) => {
+      const h = hues[i % hues.length];
+      Object.assign(t.style, { display: 'inline-block', width: '1.05em', height: '0.78em', margin: '0 0.14em', verticalAlign: '-0.06em', borderRadius: '4px', overflow: 'hidden',
+        background: `repeating-linear-gradient(45deg, hsl(${h} 45% 62%) 0 7px, hsl(${h} 45% 70%) 7px 14px)` });
+    });
+    const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#ff5c02';
+    this.$$('.cap-word').forEach((w) => {
+      w.style.transition = 'color .2s';
+      w.addEventListener('mouseenter', () => g.to(w, { color: accent(), duration: 0.2 }));
+      w.addEventListener('mouseleave', () => g.to(w, { color: '#0a0a0a', duration: 0.2 }));
+    });
+    if (this.RM) return;
+    window.ScrollTrigger.batch('.cap-word, .cap-thumb', { start: 'top 95%', onEnter: (b) => g.from(b, { opacity: 0, y: 26, stagger: 0.025, duration: 0.6, ease: 'power3.out', overwrite: true }) });
+  }
+
+  initLeistungen() {
+    const g = this.gsap, sec = this.$('.leistungen'), inner = this.$('.leist-inner');
+    const items = this.$$('.leist-item'), bgs = this.$$('.leist-bg');
+    if (!sec || !items.length) return;
+    const setActive = (i) => {
+      items.forEach((it, k) => { it.style.opacity = k === i ? '1' : '0.32'; const bar = it.querySelector('.leist-bar'); if (bar) bar.style.transform = `scaleX(${k === i ? 1 : 0})`; });
+      bgs.forEach((b, k) => g.to(b, { opacity: k === i ? 1 : 0, duration: 0.6, ease: 'power2.out' }));
+    };
+    setActive(0);
+    const skip = this.$('.skip-leist');
+    if (skip) skip.addEventListener('click', (e) => { e.preventDefault(); g.to(window, { duration: 1, scrollTo: this.$('#work'), ease: 'power2.inOut' }); });
+    if (this.RM) return;
+    window.ScrollTrigger.create({
+      trigger: sec, pin: inner, start: 'top top', end: '+=' + (items.length * 380), scrub: 1,
+      onUpdate: (self) => { const i = Math.min(items.length - 1, Math.floor(self.progress * items.length)); setActive(i); }
+    });
+  }
+
+  initCounter() {
+    const g = this.gsap, el = this.$('.counter-num');
+    if (!el) return;
+    const target = (this.props && this.props.counterTarget) || 250;
+    window.ScrollTrigger.create({ trigger: this.$('.counter'), start: 'top 88%', once: true, onEnter: () => {
+      g.to({ v: 0 }, { v: target, duration: 2, ease: 'power1.out', onUpdate: function () { el.textContent = Math.floor(this.targets()[0].v) + '+'; } });
+    } });
+  }
+
+  initCards() {
+    const g = this.gsap;
+    window.ScrollTrigger.batch('.service-card', { start: 'top 90%', onEnter: (b) => g.from(b, { y: 60, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', overwrite: true }) });
+    if (this.touch) return;
+    this.$$('.service-card').forEach((card) => {
+      const img = card.querySelector('.card-media'), un = card.querySelector('.card-underline');
+      card.addEventListener('mouseenter', () => { g.to(img, { scale: 1.06, duration: 0.5, ease: 'power2.out' }); g.set(un, { transformOrigin: 'left' }); g.to(un, { scaleX: 1, duration: 0.3 }); });
+      card.addEventListener('mouseleave', () => { g.to(img, { scale: 1, duration: 0.5 }); g.set(un, { transformOrigin: 'right' }); g.to(un, { scaleX: 0, duration: 0.3 }); });
+    });
+  }
+
+  initCases() {
+    const g = this.gsap, Flip = window.Flip, wrap = this.$('.cases-wrap'), toggle = this.$('.view-toggle');
+    if (!wrap || !toggle) return;
+    const items = this.$$('.case-item');
+    this.listView = false;
+    const apply = () => {
+      if (this.listView) { wrap.style.gridTemplateColumns = '1fr'; this.$$('.case-media').forEach((m) => { m.style.paddingTop = '26%'; }); }
+      else { wrap.style.gridTemplateColumns = 'repeat(3,1fr)'; this.$$('.case-media').forEach((m) => { m.style.paddingTop = '120%'; }); }
+    };
+    apply();
+    toggle.addEventListener('click', () => {
+      const state = Flip.getState(items.concat(this.$$('.case-media')));
+      this.listView = !this.listView;
+      toggle.textContent = this.listView ? 'GRID' : 'LIST';
+      apply();
+      Flip.from(state, { duration: 0.6, ease: 'power2.inOut', stagger: 0.02, absolute: true });
+    });
+    items.forEach((it) => {
+      const ov = it.querySelector('.case-ov');
+      it.addEventListener('mouseenter', () => g.to(ov, { yPercent: 0, duration: 0.4, ease: 'power3.out' }));
+      it.addEventListener('mouseleave', () => g.to(ov, { yPercent: 100, duration: 0.4, ease: 'power3.in' }));
+    });
+  }
+
+  initMagnetic() {
+    const g = this.gsap;
+    if (!this.touch) {
+      this.$$('.magnetic').forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => { const r = btn.getBoundingClientRect(); g.to(btn, { x: (e.clientX - r.left - r.width / 2) * 0.4, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.3, ease: 'power2.out' }); });
+        btn.addEventListener('mouseleave', () => g.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1,0.4)' }));
+      });
+    }
+    const form = this.$('.cta-form'), thanks = this.$('.cta-thanks');
+    if (form) form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      g.timeline().to(form, { opacity: 0, y: -20, duration: 0.4 }).set(form, { display: 'none' })
+        .set(thanks, { display: 'block' }).fromTo(thanks, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+    });
+  }
+
+  initModals() {
+    const g = this.gsap;
+    const open = (m) => {
+      if (!m) return;
+      const tl = g.timeline({ onReverseComplete: () => g.set(m, { display: 'none' }) });
+      tl.set(m, { display: 'flex' })
+        .to(m.querySelector('.modal-ov'), { opacity: 1, duration: 0.3 })
+        .fromTo(m.querySelector('.modal-panel'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, '-=0.15')
+        .from(m.querySelectorAll('.modal-panel li'), { opacity: 0, y: 10, stagger: 0.04 }, '-=0.3');
+      m._tl = tl;
+    };
+    const close = (m) => { if (m && m._tl) m._tl.reverse(); };
+    const modal = this.$('.modal'), tldr = this.$('.tldr-btn');
+    if (tldr) tldr.addEventListener('click', () => open(modal));
+    this.$$('.modal-close, .modal .modal-ov').forEach((el) => el.addEventListener('click', () => close(modal)));
+    const pop = this.$('.popup');
+    const showPop = (this.props && this.props.showNewsletter !== false);
+    if (pop && showPop) {
+      this.popTimer = setTimeout(() => open(pop), 12000);
+      this.$$('.popup-close, .popup .modal-ov').forEach((el) => el.addEventListener('click', () => close(pop)));
+    }
+  }
+
+  initMarquee() {
+    const g = this.gsap, track = this.$('.marquee-track');
+    if (!track) return;
+    const base = g.to(track, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+    window.Observer.create({ target: window, type: 'wheel,touch', onChangeY: (self) => {
+      g.to(base, { timeScale: self.deltaY < 0 ? 3 : -3, duration: 0.3, overwrite: true });
+      g.to(base, { timeScale: 1, duration: 0.4, delay: 0.3, overwrite: true });
+    } });
+  }
+}
+</script>
+</body>
+</html>

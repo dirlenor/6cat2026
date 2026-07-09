@@ -1,0 +1,128 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #050505;
+}
+
+body {
+  margin: 0;
+  background: #050505;
+}
+
+/* restore pointer on the custom-cursor elements that had cursor:none */
+[data-cursor] {
+  cursor: pointer !important;
+}
+
+/* floating centered orange nav pill (single box) */
+header {
+  mix-blend-mode: normal !important;
+  width: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  top: clamp(12px, 2vw, 20px) !important;
+  max-width: calc(100vw - 32px);
+  gap: clamp(20px, 3vw, 40px);
+  background: #ff5c02;
+  border-radius: 999px;
+  padding: 10px clamp(16px, 2vw, 24px) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+}
+header a {
+  color: #000 !important;
+}
+
+/* thin dividers between nav items */
+header .main-nav a + a {
+  border-left: 1px solid rgba(0, 0, 0, 0.3);
+  padding-left: 26px;
+}
+
+/* menu button: black pill so it reads against the orange bar */
+/* black MENU pill — stretch to fill the bar height */
+.menu-btn {
+  background: #0a0a0a !important;
+  border-color: #0a0a0a !important;
+  color: #fff !important;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 22px !important;
+}
+
+/* sticky LINE contact badge */
+.line-badge {
+  position: fixed;
+  bottom: clamp(24px, 4vw, 40px);
+  right: clamp(20px, 4vw, 48px);
+  z-index: 68;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 10px;
+  background: #ff5c02;
+  border-radius: 16px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.2);
+  text-decoration: none;
+  /* hidden until scrolled past the hero sub text (toggled by JS) */
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.line-badge.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.line-badge.is-visible:hover {
+  transform: translateY(-3px);
+}
+.line-badge__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #0a0a0a;
+  color: #ff5c02;
+  font-family: "Inter", sans-serif;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.line-badge__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  font-family: "Inter", sans-serif;
+}
+.line-badge__label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.65);
+}
+.line-badge__id {
+  font-size: 14px;
+  font-weight: 800;
+  color: #000;
+}
+
+#ci-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #ff5c02;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform;
+}
