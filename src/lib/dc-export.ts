@@ -23,7 +23,7 @@ export type DcExportParts = {
 const SECTION_MARKERS: Array<[DcSectionKey, string]> = [
   ["hero", "<!-- ===== HERO ===== -->"],
   ["why", "<!-- ===== WHY US (stacking panel) ===== -->"],
-  ["capabilities", "<!-- ===== CAPABILITIES (stacking panel, running text) ===== -->"],
+  ["capabilities", "<!-- ===== CAPABILITIES (running text) ===== -->"],
   ["services", "<!-- ===== LEISTUNGEN (pinned) ===== -->"],
   ["work", "<!-- ===== SERVICE CARDS GRID ===== -->"],
   ["cases", "<!-- ===== CASES (grid/list Flip) ===== -->"],
@@ -78,7 +78,7 @@ export function readDcExportParts(): DcExportParts {
   );
   const stackCloseHtml = xdc.slice(
     xdc.indexOf(stackClose),
-    xdc.indexOf(SECTION_MARKERS[3][1])
+    xdc.indexOf(SECTION_MARKERS[2][1])
   );
   const modals = xdc.slice(xdc.indexOf(modalsMarker));
 

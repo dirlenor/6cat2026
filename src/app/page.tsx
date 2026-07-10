@@ -24,8 +24,8 @@ ${SiteShell({ parts })}
 ${StackOpen({ parts })}
 ${HeroSection({ parts })}
 ${WhySection({ parts })}
-${CapabilitiesSection({ parts })}
 ${StackClose({ parts })}
+${CapabilitiesSection({ parts })}
 ${ServicesSection({ parts })}
 ${WorkSection({ parts })}
 ${CasesSection({ parts })}

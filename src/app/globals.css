@@ -55,6 +55,11 @@ header .main-nav a + a {
 
 /* sticky LINE contact badge */
 .line-badge {
+  --line-badge-base-y: 14px;
+  --line-badge-drift-y: 0px;
+  --line-badge-hover-y: 0px;
+  --line-badge-tilt: 0deg;
+  --line-badge-scale: 1;
   position: fixed;
   bottom: clamp(24px, 4vw, 40px);
   right: clamp(20px, 4vw, 48px);
@@ -69,17 +74,26 @@ header .main-nav a + a {
   text-decoration: none;
   /* hidden until scrolled past the hero sub text (toggled by JS) */
   opacity: 0;
-  transform: translateY(14px);
+  transform: translate3d(
+      0,
+      calc(var(--line-badge-base-y) + var(--line-badge-drift-y) + var(--line-badge-hover-y)),
+      0
+    )
+    rotate(var(--line-badge-tilt))
+    scale(var(--line-badge-scale));
+  transform-origin: 50% 50%;
+  transform-box: border-box;
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  will-change: transform;
+  transition: opacity 0.3s ease;
 }
 .line-badge.is-visible {
+  --line-badge-base-y: 0px;
   opacity: 1;
-  transform: none;
   pointer-events: auto;
 }
 .line-badge.is-visible:hover {
-  transform: translateY(-3px);
+  --line-badge-hover-y: -3px;
 }
 .line-badge__mark {
   display: flex;
